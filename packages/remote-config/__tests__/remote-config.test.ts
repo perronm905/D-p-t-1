@@ -1,0 +1,343 @@
+/*
+ * Copyright (c) 2016-present Invertase Limited & Contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this library except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+import { afterAll, beforeAll, describe, expect, it, beforeEach, jest } from '@jest/globals';
+
+import {
+  firebase,
+  getRemoteConfig,
+  activate,
+  ensureInitialized,
+  fetchAndActivate,
+  fetchConfig,
+  getAll,
+  getBoolean,
+  getNumber,
+  getString,
+  getValue,
+  setLogLevel,
+  isSupported,
+  reset,
+  setDefaultsFromResource,
+  onConfigUpdate,
+  setCustomSignals,
+} from '../lib';
+
+import {
+  createCheckV9Deprecation,
+  CheckV9DeprecationFunction,
+} from '../../app/lib/common/unitTestUtils';
+
+// @ts-ignore test
+import FirebaseModule from '../../app/lib/internal/FirebaseModule';
+
+describe('remoteConfig()', function () {
+  describe('namespace', function () {
+    beforeAll(async function () {
+      // @ts-ignore
+      globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
+    });
+
+    afterAll(async function () {
+      // @ts-ignore
+      globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = false;
+    });
+
+    it('accessible from firebase.app()', function () {
+      const app = firebase.app();
+      expect(app.remoteConfig()).toBeDefined();
+      expect(app.remoteConfig().app).toEqual(app);
+    });
+
+    it('supports multiple apps', async function () {
+      expect(firebase.remoteConfig().app.name).toEqual('[DEFAULT]');
+      expect(firebase.app('secondaryFromNative').remoteConfig().app.name).toEqual(
+        'secondaryFromNative',
+      );
+    });
+
+    describe('statics', function () {
+      it('LastFetchStatus', function () {
+        expect(firebase.remoteConfig.LastFetchStatus).toBeDefined();
+        expect(firebase.remoteConfig.LastFetchStatus.FAILURE).toEqual('failure');
+        expect(firebase.remoteConfig.LastFetchStatus.SUCCESS).toEqual('success');
+        expect(firebase.remoteConfig.LastFetchStatus.NO_FETCH_YET).toEqual('no_fetch_yet');
+        expect(firebase.remoteConfig.LastFetchStatus.THROTTLED).toEqual('throttled');
+      });
+
+      it('ValueSource', function () {
+        expect(firebase.remoteConfig.ValueSource).toBeDefined();
+        expect(firebase.remoteConfig.ValueSource.REMOTE).toEqual('remote');
+        expect(firebase.remoteConfig.ValueSource.STATIC).toEqual('static');
+        expect(firebase.remoteConfig.ValueSource.DEFAULT).toEqual('default');
+      });
+    });
+
+    describe('fetch()', function () {
+      it('it throws if expiration is not a number', function () {
+        expect(() => {
+          // @ts-ignore - incorrect argument on purpose to check validation
+          firebase.remoteConfig().fetch('foo');
+        }).toThrow('must be a number value');
+      });
+    });
+
+    describe('setConfigSettings()', function () {
+      it('it throws if arg is not an object', async function () {
+        expect(() => {
+          // @ts-ignore - incorrect argument on purpose to check validation
+          firebase.remoteConfig().setConfigSettings('not an object');
+        }).toThrow('must set an object');
+      });
+
+      it('throws if minimumFetchIntervalMillis is not a number', async function () {
+        expect(() => {
+          // @ts-ignore - incorrect argument on purpose to check validation
+          firebase.remoteConfig().setConfigSettings({ minimumFetchIntervalMillis: 'potato' });
+        }).toThrow('must be a number type in milliseconds.');
+      });
+
+      it('throws if fetchTimeMillis is not a number', function () {
+        expect(() => {
+          // @ts-ignore - incorrect argument on purpose to check validation
+          firebase.remoteConfig().setConfigSettings({ fetchTimeMillis: 'potato' });
+        }).toThrow('must be a number type in milliseconds.');
+      });
+    });
+
+    describe('setDefaults()', function () {
+      it('it throws if defaults object not provided', function () {
+        expect(() => {
+          // @ts-ignore - incorrect argument on purpose to check validation
+          firebase.remoteConfig().setDefaults('not an object');
+        }).toThrow('must be an object.');
+      });
+    });
+
+    describe('setDefaultsFromResource()', function () {
+      it('throws if resourceName is not a string', function () {
+        expect(() => {
+          // @ts-ignore - incorrect argument on purpose to check validation
+          firebase.remoteConfig().setDefaultsFromResource(1337);
+        }).toThrow('must be a string value');
+      });
+    });
+
+    describe('getAll() should not crash', function () {
+      it('should return an empty object pre-fetch, pre-defaults', function () {
+        const config = firebase.remoteConfig().getAll();
+        expect(config).toBeDefined();
+        expect(config).toEqual({});
+      });
+    });
+  });
+
+  describe('modular', function () {
+    it('`getRemoteConfig` function is properly exposed to end user', function () {
+      expect(getRemoteConfig).toBeDefined();
+    });
+
+    it('`activate` function is properly exposed to end user', function () {
+      expect(activate).toBeDefined();
+    });
+
+    it('`ensureInitialized` function is properly exposed to end user', function () {
+      expect(ensureInitialized).toBeDefined();
+    });
+
+    it('`fetchAndActivate` function is properly exposed to end user', function () {
+      expect(fetchAndActivate).toBeDefined();
+    });
+
+    it('`fetchConfig` function is properly exposed to end user', function () {
+      expect(fetchConfig).toBeDefined();
+    });
+
+    it('`getAll` function is properly exposed to end user', function () {
+      expect(getAll).toBeDefined();
+    });
+
+    it('`getBoolean` function is properly exposed to end user', function () {
+      expect(getBoolean).toBeDefined();
+    });
+
+    it('`getNumber` function is properly exposed to end user', function () {
+      expect(getNumber).toBeDefined();
+    });
+
+    it('`getString` function is properly exposed to end user', function () {
+      expect(getString).toBeDefined();
+    });
+
+    it('`getValue` function is properly exposed to end user', function () {
+      expect(getValue).toBeDefined();
+    });
+
+    it('`setLogLevel` function is properly exposed to end user', function () {
+      expect(setLogLevel).toBeDefined();
+    });
+
+    it('`isSupported` function is properly exposed to end user', function () {
+      expect(isSupported).toBeDefined();
+    });
+
+    it('`reset` function is properly exposed to end user', function () {
+      expect(reset).toBeDefined();
+    });
+
+    it('`setDefaultsFromResource` function is properly exposed to end user', function () {
+      expect(setDefaultsFromResource).toBeDefined();
+    });
+
+    it('`onConfigUpdate` function is properly exposed to end user', function () {
+      expect(onConfigUpdate).toBeDefined();
+    });
+
+    it('`setCustomSignals` function is properly exposed to end user', function () {
+      expect(setCustomSignals).toBeDefined();
+    });
+
+    describe('test `console.warn` is called for RNFB v8 API & not called for v9 API', function () {
+      let remoteConfigV9Deprecation: CheckV9DeprecationFunction;
+
+      beforeEach(function () {
+        remoteConfigV9Deprecation = createCheckV9Deprecation(['remoteConfig']);
+
+        // @ts-ignore test
+        jest.spyOn(FirebaseModule.prototype, 'native', 'get').mockImplementation(() => {
+          return new Proxy(
+            {},
+            {
+              get: () =>
+                jest.fn().mockResolvedValue({
+                  result: true,
+                  constants: {
+                    lastFetchTime: Date.now(),
+                    lastFetchStatus: 'success',
+                    fetchTimeout: 60,
+                    minimumFetchInterval: 12,
+                    values: {},
+                  },
+                } as never),
+            },
+          );
+        });
+      });
+
+      describe('remoteConfig functions', function () {
+        it('activate()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => activate(remoteConfig),
+            () => legacyRemoteConfig.activate(),
+            'activate',
+          );
+        });
+
+        it('ensureInitialized()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => ensureInitialized(remoteConfig),
+            () => legacyRemoteConfig.ensureInitialized(),
+            'ensureInitialized',
+          );
+        });
+
+        it('fetchAndActivate()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => fetchAndActivate(remoteConfig),
+            () => legacyRemoteConfig.fetchAndActivate(),
+            'fetchAndActivate',
+          );
+        });
+
+        it('getAll()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => getAll(remoteConfig),
+            () => legacyRemoteConfig.getAll(),
+            'getAll',
+          );
+        });
+
+        it('getBoolean()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => getBoolean(remoteConfig, 'foo'),
+            () => legacyRemoteConfig.getBoolean('foo'),
+            'getBoolean',
+          );
+        });
+
+        it('getNumber()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => getNumber(remoteConfig, 'foo'),
+            () => legacyRemoteConfig.getNumber('foo'),
+            'getNumber',
+          );
+        });
+
+        it('getString()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => getString(remoteConfig, 'foo'),
+            () => legacyRemoteConfig.getString('foo'),
+            'getString',
+          );
+        });
+
+        it('getValue()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => getValue(remoteConfig, 'foo'),
+            () => legacyRemoteConfig.getValue('foo'),
+            'getValue',
+          );
+        });
+
+        it('reset()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => reset(remoteConfig),
+            () => legacyRemoteConfig.reset(),
+            'reset',
+          );
+        });
+
+        it('setDefaultsFromResource()', function () {
+          const remoteConfig = getRemoteConfig();
+          const legacyRemoteConfig = firebase.remoteConfig();
+          remoteConfigV9Deprecation(
+            () => setDefaultsFromResource(remoteConfig, 'foo'),
+            () => legacyRemoteConfig.setDefaultsFromResource('foo'),
+            'setDefaultsFromResource',
+          );
+        });
+      });
+    });
+  });
+});
