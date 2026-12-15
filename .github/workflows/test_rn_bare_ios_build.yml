@@ -1,0 +1,80 @@
+name: Test RN CLI prebuilt RNCore iOS build
+
+# Path-filtered ratchet for test-rn-bare/ (GitHub #8883): documented-default RN CLI SPM +
+# dynamic + prebuilt-RNCore compile graph, plus iOS 27 UIScene launch smoke.
+
+on:
+  pull_request:
+    branches:
+      - '**'
+    paths:
+      - 'test-rn-bare/**'
+      - 'packages/app/RNFBApp.podspec'
+      - 'packages/app/ios/**'
+      - 'packages/app/firebase_spm.rb'
+      - 'packages/app/firebase_json.rb'
+      - 'packages/app/plugin/**'
+      - 'packages/app/app.plugin.js'
+      - 'scripts/e2e/lib/ios-simulator-helpers.sh'
+      - '.github/workflows/test_rn_bare_ios_build.yml'
+      - '.github/workflows/scripts/test-rn-bare-ios-build.sh'
+      - '.github/workflows/scripts/test-rn-bare-ios-launch-smoke.sh'
+      - '.github/workflows/scripts/configure-apple-ci.sh'
+  push:
+    branches:
+      - main
+      - release-v*
+    paths:
+      - 'test-rn-bare/**'
+      - 'packages/app/RNFBApp.podspec'
+      - 'packages/app/ios/**'
+      - 'packages/app/firebase_spm.rb'
+      - 'packages/app/firebase_json.rb'
+      - 'packages/app/plugin/**'
+      - 'packages/app/app.plugin.js'
+      - 'scripts/e2e/lib/ios-simulator-helpers.sh'
+      - '.github/workflows/test_rn_bare_ios_build.yml'
+      - '.github/workflows/scripts/test-rn-bare-ios-build.sh'
+      - '.github/workflows/scripts/test-rn-bare-ios-launch-smoke.sh'
+      - '.github/workflows/scripts/configure-apple-ci.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-rn-bare-ios-build:
+    name: test-rn-bare iOS build + launch smoke
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      XCODE_VERSION: '27.0'
+      RNFB_IOS_SIM_RUNTIME: iOS 27.0
+    steps:
+      # https://github.com/actions/checkout/releases
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # https://github.com/actions/setup-node/releases
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      # https://github.com/maxim-lobanov/setup-xcode/releases
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: Configure Apple CI (Xcode 27 + iOS 27 runtime)
+        run: bash .github/workflows/scripts/configure-apple-ci.sh
+
+      - name: Yarn Install
+        run: yarn
+
+      - name: test-rn-bare iOS build
+        run: yarn test-rn-bare:ios:build
+
+      - name: test-rn-bare iOS launch smoke
+        run: yarn test-rn-bare:ios:launch-smoke
