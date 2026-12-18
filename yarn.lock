@@ -11831,10 +11831,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commander@npm:^13.1.0":
-  version: 13.1.0
-  resolution: "commander@npm:13.1.0"
-  checksum: 10/d3b4b79e6be8471ddadacbb8cd441fe82154d7da7393b50e76165a9e29ccdb74fa911a186437b9a211d0fc071db6051915c94fb8ef16d77511d898e9dbabc6af
+"commander@npm:^15.1.0":
+  version: 15.1.0
+  resolution: "commander@npm:15.1.0"
+  checksum: 10/31eb448f2ccccf9c193d33c201fd44d2f5311db3d53c8831f650a7df94fa97bf252c7ac6d9ba4a44fce0ac1b667bc09c58311dbc24a2e98384befe2e6b3ecadf
   languageName: node
   linkType: hard
 
@@ -24584,12 +24584,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-coverage@npm:0.2.2":
-  version: 0.2.2
-  resolution: "react-native-coverage@npm:0.2.2"
+"react-native-coverage@npm:0.2.4":
+  version: 0.2.4
+  resolution: "react-native-coverage@npm:0.2.4"
   dependencies:
-    commander: "npm:^13.1.0"
-    nyc: "npm:^17.1.0"
+    commander: "npm:^15.1.0"
+    nyc: "npm:^18.0.0"
   peerDependencies:
     expo: ">=52.0.0"
     react: "*"
@@ -24599,7 +24599,7 @@ __metadata:
       optional: true
   bin:
     rn-coverage: bin/rn-coverage.js
-  checksum: 10/601fe3ff2eb1b0da25fb8ca3aac837e38994efc9d4e88d5a836b0f11bfe36d4e83e5004ec532c457bff0191720c7064c942305df001595903a8a0ac0939dd9d3
+  checksum: 10/636358778172dd7ca864e99ce529523622c8dfb3ad844c6b18f511f30e402a0dd965f21fe12ccc10780b7ae4554cec8028a3b6924fafd617f04cf1f76d6db7b9
   languageName: node
   linkType: hard
 
@@ -24736,7 +24736,7 @@ __metadata:
     qrcode-generator: "npm:^2.0.4"
     react: "npm:19.3.0"
     react-native: "npm:0.88.0-rc.3"
-    react-native-coverage: "npm:0.2.2"
+    react-native-coverage: "npm:0.2.4"
     react-native-device-info: "npm:^15.0.2"
     should: "npm:^13.2.3"
     should-sinon: "npm:0.0.6"
