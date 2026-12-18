@@ -29,7 +29,7 @@
     "@react-native-firebase/phone-number-verification": "27.2.0",
     "@react-native-firebase/remote-config": "27.2.0",
     "@react-native-firebase/storage": "27.2.0",
-    "expo": "58.0.0",
+    "expo": "55.0.32",
     "expo-build-properties": "~58.0.9",
     "expo-constants": "~58.0.9",
     "expo-dev-client": "~58.0.9",
